@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { tuneInReason } from '../src/tune-in.js';
 
-const rows = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const rows = JSON.parse(readFileSync(process.argv[2] === '-' ? 0 : process.argv[2], 'utf8'));
 const result = ['game,pa,high,flag'];
 for (const { game, pa, inning, outs, deficit, second, third, high } of rows) {
   if (!/^[\w.-]+$/.test(game ?? '') || !Number.isInteger(pa) || pa < 1 ||

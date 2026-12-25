@@ -67,3 +67,18 @@ python3 analytics/validate.py /tmp/ws2024-flags.csv
 ```
 
 The rule caught 18 of 58 high-leverage appearances. All 18 qualified. A broader baseline flagging any game within one run from the seventh onward caught 32 with 31 false positives. Of the 40 misses, 22 preceded the seventh. Allowing two-run deficits with runners on second and third caught two more in Game 2. This was proposed after seeing the misses. Test on separate regular-season games before changing the rule. This pilot measures classification only. It cannot verify live delivery speed, numeric LI accuracy or generalization.
+
+## Numeric LI pilot | Cardinals at Dodgers, March 2024
+
+Model frozen at ab07bb6 before inspecting this four-game series. Run `python3 -B analytics/benchmark.py` from the repository root with Python 3 and Node installed. The benchmark reuses the original JavaScript alert rule. The numeric model uses generic event probabilities, simplified advancement and a dynamic program for home-team win probability. It divides expected absolute change by the average from 5,000 seeded simulations (0.03431). Both teams have equal strength. Tied extra innings start with a runner on second. The event assumptions are illustrative and were not fitted to FanGraphs.
+
+| FanGraphs play log | PA | Mean absolute LI error | Detected / high | False positives |
+| --- | ---: | ---: | ---: | ---: |
+| [March 28](https://www.fangraphs.com/scores/play-log?date=2024-03-28&hometeamid=22&dh=0) | 68 | 0.034 | 0 / 0 | 0 |
+| [March 29](https://www.fangraphs.com/scores/play-log?date=2024-03-29&hometeamid=22&dh=0) | 68 | 0.038 | 0 / 0 | 0 |
+| [March 30](https://www.fangraphs.com/scores/play-log?date=2024-03-30&hometeamid=22&dh=0) | 88 | 0.154 | 21 / 22 | 3 |
+| [March 31](https://www.fangraphs.com/scores/play-log?date=2024-03-31&hometeamid=22&dh=0) | 75 | 0.091 | 10 / 10 | 0 |
+
+Source for reference LI is FanGraphs (TangoTiger). Matched by home club and date. Verified play numbering, duplicate copies and final outs. Grouped four runner events with the following batter using the earliest state, leaving 299 appearances. In the CSV, home_lead is home runs scored minus visitor runs scored, bottom is 1 in the bottom half and bases is a bit mask (first 1, second 2, third 4). The evaluator uses reference LI only after estimating the state.
+
+At LI ≥ 2, the numeric model found 31 of 32 with three false positives. The original rule found 12 with none. Mean absolute error was 0.085 overall and 0.253 among high-leverage appearances. RMSE was 0.160. The largest miss was 2.71 versus 1.32 in the top of the tenth on March 30. Check extra-inning conventions on new games before adjusting the model. This single series has only two games with high-leverage observations. Test across teams and dates before deploying. These are candidate appearances before cooldowns or latency.
