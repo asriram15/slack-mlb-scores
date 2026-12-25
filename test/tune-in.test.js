@@ -21,3 +21,24 @@ test('skip early, invalid, inactive or out-of-scope states', () => {
     assert.equal(tuneInReason({ ...tie, ...change }), null);
   }
 });
+
+import { milestoneReasons } from '../src/tune-in.js';
+
+test('independent milestones in a blowout, with stable keys', () => {
+  const state = { ...tie, fieldingRuns: 11, pitcher: { id: 9, hits: 0, outs: 18, strikeouts: 14 } };
+  assert.equal(tuneInReason(state), null);
+  assert.deepEqual(milestoneReasons(state).map(r => r.key), ['9-no-hit', '9-14k']);
+  assert.deepEqual(milestoneReasons({ ...state, complete: true }), []);
+  assert.deepEqual(milestoneReasons({ ...tie, pitcher: { id: 9, hits: 0, outs: 17, strikeouts: 13 } }), []);
+  assert.deepEqual(milestoneReasons({ ...tie, pitcher: { id: 9, hits: 1, outs: 18 } }), []);
+});
+
+test('only three distinct hit types qualify for a cycle watch', () => {
+  const hitTypes = ['single', 'single', 'double'];
+  const state = { ...tie, batter: { id: 7, hitTypes } };
+  assert.deepEqual(milestoneReasons(state), []);
+  hitTypes.push('home run');
+  assert.match(milestoneReasons(state)[0].text, /triple/);
+  hitTypes.push('triple');
+  assert.deepEqual(milestoneReasons(state), []);
+});

@@ -32,3 +32,15 @@ Measure the fraction of simulated posts with at least 15 seconds before the reco
 ## Draft PR · Start live tune-in detection
 
 Includes the brief and W1 only. Run npm test. No live polling changes, new credentials or Slack messages. Review whether the initial rule is too selective for the ninth inning.
+
+## W7 · Independent performance alerts
+
+Proposed defaults for the active matchup only. An individual pitcher with zero hits allowed and 18+ outs qualifies, as does one with 14+ strikeouts. For the current hitter, require three distinct cycle components and name the missing one. Use current-game box scores and completed hit events only. A hitless relief stint is distinct from a team no-hitter. Suppress duplicate milestone keys per game and channel, merge simultaneous reasons and let a new milestone bypass the ordinary leverage cooldown. Verify against official play logs separately from leverage. Offline detection exists, live integration remains open.
+
+## W8 · Benchmark first
+
+1. Pilot five full games selected before checking results. Verify that a permitted source exposes pre-appearance LI and the exact state for each row. [FanGraphs](https://library.fangraphs.com/misc/li/) defines the reference convention. Historical bulk access remains unverified. If unavailable, hand-match a small documented sample and report that limitation.
+2. For each plate appearance use the state before the first pitch, including ordinary early innings. Match game, half inning, batting order of appearance, batter, outs, runners and score. Record ambiguous or missing matches separately and report coverage. Evaluate mid-appearance changes separately. Never use realized win probability changes as labels.
+3. Export matched rows with header `game,pa,reference_li,flag,estimated_li`. Use game-wide unique appearance IDs, 1 or 0 for the rule and a blank estimate until a numeric model exists. Run `python3 analytics/validate.py matched.csv`. Test with `python3 -B -m unittest discover -s analytics`.
+4. Freeze rules before testing on later full games. Report counts, precision and recall at LI ≥ 2, and mean absolute error for numeric estimates. Inspect misses by inning, including empty bases and extras. Compare with a simpler baseline of all games within one run in the seventh or later. A binary alert cannot establish numerical agreement.
+5. Separately simulate notification limits, then measure lead time in live silent mode. Ask the viewer whether each recommendation was worth switching for. Compare alternatives at equal alert volume. Keep established LI if available and timely unless another approach improves viewer ratings. Record independent performance alerts outside the LI denominator.
