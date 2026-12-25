@@ -25,6 +25,11 @@ def score(rows):
     return data
 
 
+def threshold_summary(rows, threshold):
+    """Change the bot cutoff while keeping the FanGraphs label at 2.0."""
+    return evaluate(dict(r, flag=str(int(r['estimated_li'] >= threshold))) for r in rows)
+
+
 def report(rows):
     results = evaluate(rows)
     errors = [r['estimated_li']-float(r['reference_li']) for r in rows]
@@ -43,3 +48,8 @@ if __name__ == '__main__':
     report([r for r in rows if float(r['reference_li']) >= 2])
     for r in sorted(rows, key=lambda r: -abs(r['estimated_li']-float(r['reference_li'])))[:3]:
         print(r)
+
+    print('Candidate cutoff | caught | missed | extra | recall')
+    for threshold in (2.0, 1.9, 1.8, 1.75, 1.6, 1.5):
+        stats = threshold_summary(rows, threshold)
+        print(threshold, stats['tp'], stats['fn'], stats['fp'], stats['recall'], sep=' | ')

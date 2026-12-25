@@ -82,3 +82,11 @@ Model frozen at ab07bb6 before inspecting this four-game series. Run `python3 -B
 Source for reference LI is FanGraphs (TangoTiger). Matched by home club and date. Verified play numbering, duplicate copies and final outs. Grouped four runner events with the following batter using the earliest state, leaving 299 appearances. In the CSV, home_lead is home runs scored minus visitor runs scored, bottom is 1 in the bottom half and bases is a bit mask (first 1, second 2, third 4). The evaluator uses reference LI only after estimating the state.
 
 At LI ≥ 2, the numeric model found 31 of 32 with three false positives. The original rule found 12 with none. Mean absolute error was 0.085 overall and 0.253 among high-leverage appearances. RMSE was 0.160. The largest miss was 2.71 versus 1.32 in the top of the tenth on March 30. Check extra-inning conventions on new games before adjusting the model. This single series has only two games with high-leverage observations. Test across teams and dates before deploying. These are candidate appearances before cooldowns or latency.
+
+## Recall-first decision
+
+Prioritize catching high-leverage appearances. Count extra candidates as potential viewing opportunities and measure viewer feedback separately. Keep FanGraphs LI ≥ 2 as the reference. Trial an estimated LI ≥ 1.90 as the alert trigger. Evaluate all innings, including early threats, and measure missed alerts after cooldowns separately.
+
+The [absolute differences method](https://tht.fangraphs.com/crucial-situations/) weights the absolute change in win probability for each possible outcome by its probability. Divide their sum by the average swing across appearances. Our model uses a simulated denominator of 0.034309. The [FanGraphs overview](https://library.fangraphs.com/misc/li/) describes the concept. Its exact implementation and tables have not been verified.
+
+The threshold sweep in analytics/benchmark.py is exploratory. Lowering the threshold from 2 to 1.90 rescued one missed situation and added one extra candidate. At 1.80 there were three further extras. Freeze 1.90 for the next independent evaluation. These four games now serve as development data. No live settings changed.
