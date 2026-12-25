@@ -44,3 +44,26 @@ Proposed defaults for the active matchup only. An individual pitcher with zero h
 3. Export matched rows with header `game,pa,reference_li,flag,estimated_li`. Use game-wide unique appearance IDs, 1 or 0 for the rule and a blank estimate until a numeric model exists. Run `python3 analytics/validate.py matched.csv`. Test with `python3 -B -m unittest discover -s analytics`.
 4. Freeze rules before testing on later full games. Report counts, precision and recall at LI ≥ 2, and mean absolute error for numeric estimates. Inspect misses by inning, including empty bases and extras. Compare with a simpler baseline of all games within one run in the seventh or later. A binary alert cannot establish numerical agreement.
 5. Separately simulate notification limits, then measure lead time in live silent mode. Ask the viewer whether each recommendation was worth switching for. Compare alternatives at equal alert volume. Keep established LI if available and timely unless another approach improves viewer ratings. Record independent performance alerts outside the LI denominator.
+
+## W8 pilot | 2024 World Series
+
+FanGraphs play logs for [Game 1](https://www.fangraphs.com/scores/play-log?date=2024-10-25&hometeamid=22&dh=0), [Game 2](https://www.fangraphs.com/scores/play-log?date=2024-10-26&hometeamid=22&dh=0), [Game 3](https://www.fangraphs.com/scores/play-log?date=2024-10-28&hometeamid=9&dh=0), [Game 4](https://www.fangraphs.com/scores/play-log?date=2024-10-29&hometeamid=9&dh=0) and [Game 5](https://www.fangraphs.com/scores/play-log?date=2024-10-30&hometeamid=9&dh=0).
+
+| Game | Completed appearances | LI ≥ 2 | Flagged | False positives |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 83 | 25 | 10 | 0 |
+| 2 | 67 | 4 | 0 | 0 |
+| 3 | 75 | 0 | 0 | 0 |
+| 4 | 76 | 7 | 0 | 0 |
+| 5 | 89 | 22 | 8 | 0 |
+
+Browser collection required checking that the last play loaded. Verified consecutive play numbers, collapsed duplicate tables, and grouped 407 unique plays into 390 completed appearances. For runner events use the first recorded state and LI in the same appearance. Exclude inning-ending caught stealings without a completed appearance. Score was home first. Deficit is fielding runs minus batting runs. The fixture keeps only inputs and the binary high-leverage label. No outcomes enter the detector.
+
+Run from the repository root with Node and Python 3.
+
+```sh
+node analytics/replay.js analytics/ws2024.json > /tmp/ws2024-flags.csv
+python3 analytics/validate.py /tmp/ws2024-flags.csv
+```
+
+The rule caught 18 of 58 high-leverage appearances. All 18 qualified. A broader baseline flagging any game within one run from the seventh onward caught 32 with 31 false positives. Of the 40 misses, 22 preceded the seventh. Allowing two-run deficits with runners on second and third caught two more in Game 2. This was proposed after seeing the misses. Test on separate regular-season games before changing the rule. This pilot measures classification only. It cannot verify live delivery speed, numeric LI accuracy or generalization.

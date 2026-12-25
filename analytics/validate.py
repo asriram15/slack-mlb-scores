@@ -13,10 +13,17 @@ def evaluate(rows):
         if not all(key) or key in seen:
             raise ValueError(f'Missing or duplicate appearance {key}')
         seen.add(key)
-        ref = float(row['reference_li'])
-        if not math.isfinite(ref) or ref < 0 or row['flag'] not in ('0', '1'):
+        if 'high' in row:
+            if row['high'] not in ('0', '1') or row.get('estimated_li') or row.get('reference_li'):
+                raise ValueError('Use binary labels alone or numeric LI values alone')
+            expected = row['high'] == '1'
+        else:
+            ref = float(row['reference_li'])
+            if not math.isfinite(ref) or ref < 0:
+                raise ValueError(f'Invalid LI {key}')
+            expected = ref >= 2
+        if row['flag'] not in ('0', '1'):
             raise ValueError(f'Invalid observation {key}')
-        expected = ref >= 2
         flagged = row['flag'] == '1'
         if expected and flagged:
             tp += 1
