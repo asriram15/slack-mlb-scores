@@ -15,3 +15,9 @@ class Comparison(unittest.TestCase):
         result = evaluate([dict(game='example', pa='1', reference_li=1, flag='0')])
         for metric in ('precision', 'recall', 'mae'):
             self.assertIsNone(result[metric])
+
+    def test_numeric_zero_is_an_estimate(self):
+        example = dict(game='A', pa='1', reference_li=0, estimated_li=0, flag='0')
+        self.assertEqual(evaluate([example])['mae'], 0)
+        with self.assertRaises(ValueError):
+            evaluate([dict(example, high='0')])

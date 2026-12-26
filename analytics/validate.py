@@ -13,8 +13,9 @@ def evaluate(rows):
         if not all(key) or key in seen:
             raise ValueError(f'Missing or duplicate appearance {key}')
         seen.add(key)
+        has_estimate = row.get('estimated_li') not in ('', None)
         if 'high' in row:
-            if row['high'] not in ('0', '1') or row.get('estimated_li') or row.get('reference_li'):
+            if row['high'] not in ('0', '1') or has_estimate or row.get('reference_li') not in ('', None):
                 raise ValueError('Use binary labels alone or numeric LI values alone')
             expected = row['high'] == '1'
         else:
@@ -33,7 +34,7 @@ def evaluate(rows):
             fn += 1
         else:
             tn += 1
-        if row.get('estimated_li'):
+        if has_estimate:
             estimate = float(row['estimated_li'])
             if not math.isfinite(estimate) or estimate < 0:
                 raise ValueError(f'Invalid estimate {key}')

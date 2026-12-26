@@ -122,3 +122,7 @@ To evaluate the saved model without downloads, run from analytics/
 ```sh
 python3 -B -c 'from empirical import load_model, benchmark; print(benchmark(load_model(), 1.85))'
 ```
+
+## Independent 30-game trial
+
+[June 2026 results and polling review](june26_holdout.md) — At 1.85 the fitted model caught 274 of 275 high-leverage appearances. For a silent pilot, evaluate all live regular-season games. The original seventh-inning and one-run restrictions together would have excluded 131 qualifying appearances.
