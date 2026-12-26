@@ -55,3 +55,19 @@ python3 -B analytics/holdout_report.py
 python3 -B -m unittest discover -s analytics
 npm test
 ```
+
+## One alert per rally, with follow-ups
+
+For the [per-game simulation](june26_notifications.csv), define one rally as one team's turn at bat in a half-inning. Alert at the first estimated LI ≥ 1.85. Subsequent appearances qualify only after leverage rises by the specified number of points above the last notification. A temporary drop does not reset the rule. Reset when the batting side changes. Only leverage alerts are included.
+
+| Follow-up rule | Total | Follow-ups | Per game | Busiest game |
+| --- | ---: | ---: | ---: | ---: |
+| Every qualifying appearance | 344 | 202 | 11.47 | 29 |
+| No follow-ups | 142 | 0 | 4.73 | 10 |
+| +1.0 | 195 | 53 | 6.50 | 14 |
+| +1.5 | 170 | 28 | 5.67 | 12 |
+| +2.0 | 155 | 13 | 5.17 | 10 |
+
+All grouped policies alerted by the first FanGraphs LI ≥ 2 appearance in 117 of 118 qualifying half-innings. This includes earlier heads-ups. At +1.5, 109 of 118 also had an alert directly on a high-leverage appearance. Grouping changed how often the bot followed up. For example, in the bottom of the ninth at Colorado on June 5, the +1.5 policy would have generated four alerts at approximately 1.87, 3.68, 5.18 and 6.85. Thresholds use full precision.
+
+These are offline first-state estimates. Actual delivery depends on polling and mid-appearance changes. No live behavior changed. Run `python3 -B analytics/rallies.py` to refresh the table.
