@@ -1,12 +1,12 @@
 # MLB Watchability | Product brief
 
-**First release goal** — Help a fan switch games while a decisive plate appearance is still underway. Anika owns the alert threshold, tolerance for interruptions and release decision. This branch starts with an offline prototype.
+**First release goal** — Help a fan switch games while a decisive plate appearance is still underway. Anika owns the alert threshold, tolerance for interruptions and release decision. The [regular-season watcher](../README.md#high-leverage-alerts) is off by default.
 
 > Tune in · CHC at MIL · Bottom 9 · 3–3 · One out · Winning run on third
 
 ## Decision rules
 
-Start with a transparent proxy. In the seventh or later, flag a tie or a one-run batting deficit when a runner on second or third could tie the game or put the batting team ahead. Include extra innings. Reevaluate after steals even when the score stays unchanged. This intentionally misses other big spots, including a potential walk-off homer with empty bases. Compare those misses against alert volume before expanding.
+The watcher evaluates every inning using the fitted Statcast model. Post to the scores channel at the first estimated LI ≥ 1.85 for each batting side in each inning. For later plate appearances in that half, reply in the original thread only when LI rises by at least 1.50 above the last alert. Reevaluate after steals even when the score stays unchanged. The original seventh-inning rule remains an offline baseline.
 
 Keep urgency separate from preference. When several games qualify, highlight postseason elimination games first, then the stronger current pitcher and teams. Use standings and series state for playoff context, season winning percentage for team quality and cached pitcher whiff rate with sample size for pitching. Show the reason. Missing preferences must never suppress a qualifying alert. Never credit a starter who has left the game.
 
@@ -17,11 +17,11 @@ Keep urgency separate from preference. When several games qualify, highlight pos
 | ID | Agent | Deliverable and acceptance |
 | --- | --- | --- |
 | W1 | Rules | Offline evaluator and boundary tests. Show a qualifying tie, a comeback threat and suppressed cases. |
-| W2 | Feed | After W1, adapt fetchLiveFeed in src/mlb.js. Validate inning half, live status, outs, occupied bases, matchup and freshness against recorded snapshots. Reject incomplete or conflicting data. |
-| W3 | Integration | After W2, dry-run an independent watcher. Refresh late-game candidates every 30 seconds and sample close games every 10–15 seconds as an experiment. Bound concurrency, time out and back off on errors. Log simulated alerts only. |
+| W2 | Feed | Request only the live fields needed to validate the inning half, status, outs, occupied bases, matchup and freshness. Reject incomplete or conflicting data. |
+| W3 | Integration | Dry-run the independent watcher. Check all live regular-season games every 15 seconds. Limit concurrent requests, time out and back off on schedule errors. |
 | W4 | QA | Replay changing counts, steals, game delays, duplicate polls, restarts and failed posts with mock Slack. Verify zero changes to scores, finals and highlights. |
 | W5 | Analytics | Compare ranked alternatives using as-of standings and pitcher snapshots. Review sample recommendations with the owner and record preference changes. |
-| W6 | Delivery | After W3–4 review, add opt-in Slack delivery, one successful post per channel, game and at-bat index. Persist sent keys across restarts. Retry only while still current. Start with a ten-minute per-game cooldown. |
+| W6 | Delivery | Save the first channel post’s timestamp for each game and half-inning. Thread +1.50 LI escalations under that post, at most once per plate appearance. Preserve the thread across restarts. |
 
 ## Review and rollout
 
@@ -29,9 +29,9 @@ The feed agent identified the 120-second default and the wait for completion in 
 
 Measure the fraction of simulated posts with at least 15 seconds before the recorded end, missed eligible appearances, duplicates, requests per game and daily alert count. Proposed pilot gate is 80% timely across 30 qualifying alerts and zero duplicates. Report feed lag separately. Validate real delivery delay in a private pilot before broader rollout. Disable the watcher to roll back. Main pushes trigger deployment.
 
-## Draft PR · Start live tune-in detection
+## Verification status
 
-Includes the brief and W1 only. Run npm test. No live polling changes, new credentials or Slack messages. Review whether the initial rule is too selective for the ninth inning.
+The [mock Slack replay](../test/rallies.test.js) checks 2,318 appearances across 30 games. It produces 142 channel messages and 28 replies. The replay verifies routing. A live pilot is still needed to measure delivery time and missed appearances.
 
 ## W7 · Independent performance alerts
 

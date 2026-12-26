@@ -70,4 +70,4 @@ For the [per-game simulation](june26_notifications.csv), define one rally as one
 
 All grouped policies alerted by the first FanGraphs LI ≥ 2 appearance in 117 of 118 qualifying half-innings. This includes earlier heads-ups. At +1.5, 109 of 118 also had an alert directly on a high-leverage appearance. Grouping changed how often the bot followed up. For example, in the bottom of the ninth at Colorado on June 5, the +1.5 policy would have generated four alerts at approximately 1.87, 3.68, 5.18 and 6.85. Thresholds use full precision.
 
-These are offline first-state estimates. Actual delivery depends on polling and mid-appearance changes. No live behavior changed. Run `python3 -B analytics/rallies.py` to refresh the table.
+The [opt-in watcher](../README.md#high-leverage-alerts) uses the +1.5 rule. A replay with mock Slack produced 142 channel posts and 28 replies under the corresponding half-inning’s first post. These are offline first-state estimates. Actual delivery depends on polling and mid-appearance changes. Run `python3 -B analytics/rallies.py` to refresh the table and `npm test` to verify routing.
