@@ -90,3 +90,35 @@ Prioritize catching high-leverage appearances. Count extra candidates as potenti
 The [absolute differences method](https://tht.fangraphs.com/crucial-situations/) weights the absolute change in win probability for each possible outcome by its probability. Divide their sum by the average swing across appearances. Our model uses a simulated denominator of 0.034309. The [FanGraphs overview](https://library.fangraphs.com/misc/li/) describes the concept. Its exact implementation and tables have not been verified.
 
 The threshold sweep in analytics/benchmark.py is exploratory. Lowering the threshold from 2 to 1.90 rescued one missed situation and added one extra candidate. At 1.80 there were three further extras. Freeze 1.90 for the next independent evaluation. These four games now serve as development data. No live settings changed.
+
+## Statcast transition model
+
+Two Codex agents built the downloader and empirical model. Direct access timed out, so the training run used the [Statcast archive by Jensen Holm](https://huggingface.co/datasets/Jensen-holm/statcast-era-pitches). Local raw files are excluded from Git. The model file contains aggregate counts for offline use.
+
+| Season | Unique pitch keys | Games | Scheduled finals |
+| --- | ---: | ---: | ---: |
+| 2023 | 717,945 | 2,430 | 2,430 |
+| 2024 | 709,510 | 2,429 | 2,429 |
+| 2025 | 684,562 | 2,342 | 2,430 |
+
+Checked game IDs against MLB schedule totals and checksums. Pitch keys combine game, at-bat number and pitch number. Kept the first record for repeated keys, including ten conflicting 2025 rows. Missing 2025 game 777861 on May 19 and 87 games September 23–28. Game coverage cannot establish pitch completeness.
+
+Train on transitions between consecutive plate appearances, including runs and base advances. Exclude the four STL at LAD benchmark games and bottom halves from the ninth onward for transition estimation to avoid walk-off censoring. Retain observed state frequencies for normalization. Pool teams and years. This evaluates historical agreement with FanGraphs, including training games later than the benchmark dates. The four games are development data.
+
+At 1.90 the fitted model caught 31 of 32 with 3 extras versus 32 with 4 extras for the original. MAE fell from 0.08464 to 0.06517. A post-hoc cutoff of 1.85 caught all 32 with 6 extras. Test that candidate on fresh games before deployment.
+
+### Reproduce
+
+From the repository root, use Python 3.13 with PyArrow 25 for archive conversion. Only conversion requires PyArrow. The training command uses validated supplemental files in place of mirror dates when available.
+
+```sh
+python3 analytics/import_archive.py ~/Downloads/statcast_era_pitches.parquet
+python3 analytics/fill_gaps.py     # requires MLB and Savant connectivity
+python3 analytics/empirical.py analytics/raw/mirror --output analytics/raw/refit.json
+```
+
+To evaluate the saved model without downloads, run from analytics/
+
+```sh
+python3 -B -c 'from empirical import load_model, benchmark; print(benchmark(load_model(), 1.85))'
+```
